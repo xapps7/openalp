@@ -79,7 +79,8 @@ class RatchetTests(unittest.TestCase):
     def _uncovered(self) -> list[str]:
         out = []
         for doc, mapping in DOCS.items():
-            label = "semantics" if "DETERMINISTIC" in doc else "encoding"
+            label = ("semantics" if "DETERMINISTIC" in doc
+                     else "intent" if "intent" in doc else "encoding")
             out += [f"{label} §{s}" for s, e in mapping.items() if not e["tests"]]
         return sorted(out)
 
@@ -93,7 +94,7 @@ class RatchetTests(unittest.TestCase):
 
     def test_coverage_has_not_regressed(self) -> None:
         # The ceiling. Lower it when gaps close; never raise it.
-        CEILING = 5
+        CEILING = 5  # lowered as gaps close; never raised
         self.assertLessEqual(
             len(self._uncovered()), CEILING,
             "more normative statements are unenforced than the ratchet allows",

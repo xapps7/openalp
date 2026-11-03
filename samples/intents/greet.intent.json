@@ -1,0 +1,5 @@
+{
+  "intent_version": "1",
+  "emit": [72, 105, 33],
+  "compute": { "op": "mul", "left": 6, "right": 7 }
+}

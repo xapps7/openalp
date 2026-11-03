@@ -11,6 +11,7 @@ from .bundle import BundleError, create_bundle, run_bundle
 from .canonical import CanonicalError
 from .format import ALPFormatError, parse_module
 from .hashing import hash_module_file
+from .intent import IntentError, compile_intent, load_intent, verify as verify_intent
 from .handshake import HandshakeError, compatibility, parse_hello
 from .integrity import (
     create_manifest,
@@ -160,6 +161,32 @@ def cmd_hash(args: argparse.Namespace) -> int:
         return 1
     print(json.dumps({"hash": digest, "result": result.to_dict(), "profile": profile.to_dict()}))
     return 0
+
+
+def cmd_intent_compile(args: argparse.Namespace) -> int:
+    """Lower a declared intent to a verifiable artifact."""
+    try:
+        intent = load_intent(pathlib.Path(args.path))
+        artifact = compile_intent(intent)
+        pathlib.Path(args.out).write_bytes(artifact)
+    except (OSError, IntentError) as exc:
+        print(f"ERROR: {exc}")
+        return 1
+    print(json.dumps({"status": "compiled", "out": args.out, "bytes": len(artifact),
+                      "intent": intent.to_dict()}))
+    return 0
+
+
+def cmd_intent_verify(args: argparse.Namespace) -> int:
+    """Check an artifact against an intent without recompiling it."""
+    try:
+        intent = load_intent(pathlib.Path(args.intent))
+        report = verify_intent(pathlib.Path(args.path).read_bytes(), intent)
+    except (OSError, ALPFormatError, IntentError) as exc:
+        print(f"ERROR: {exc}")
+        return 1
+    print(json.dumps(report))
+    return 0 if report["verified"] else 1
 
 
 def cmd_decompile(args: argparse.Namespace) -> int:
@@ -380,6 +407,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_hash.add_argument("path")
     _add_profile_args(p_hash)
     p_hash.set_defaults(func=cmd_hash)
+
+    p_intent = sub.add_parser("intent", help="intent compilation (spike)")
+    p_intent_sub = p_intent.add_subparsers(dest="intent_command", required=True)
+    p_intent_compile = p_intent_sub.add_parser("compile", help="lower an intent to a module")
+    p_intent_compile.add_argument("path")
+    p_intent_compile.add_argument("--out", required=True)
+    p_intent_compile.set_defaults(func=cmd_intent_compile)
+    p_intent_verify = p_intent_sub.add_parser("verify", help="check a module against an intent")
+    p_intent_verify.add_argument("path")
+    p_intent_verify.add_argument("--intent", required=True)
+    p_intent_verify.set_defaults(func=cmd_intent_verify)
 
     p_decompile = sub.add_parser("decompile", help="decompile an ALP module to Python-like code")
     p_decompile.add_argument("path")

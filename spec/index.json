@@ -32,6 +32,12 @@
       "path": "docs/CANONICAL_ENCODING.md",
       "kind": "canonical-encoding",
       "status": "active"
+    },
+    {
+      "id": "intent-v0.3",
+      "path": "spec/intent-v0.3.md",
+      "kind": "intent-compilation",
+      "status": "spike"
     }
   ],
   "withdrawn": [

@@ -90,9 +90,23 @@
   - fixed the four-week-old reviewer findings: runbook absolute Mac paths, `cd alp_mvp` in README, version mismatch
   - suite `194` -> `156`; all seven advertised commands verified against a clean run
 
+### Block 7
+
+- Duration: `2.0h`
+- Focus: phase 2 opened — `intent-compilation-spike`, the pillar with nothing built
+- Output:
+  - `spec/intent-v0.3.md` defines an intent and, explicitly, what it is not: no natural-language field, ever
+  - `alp/intent.py`: parse, deterministic lowering, verification by symbolic recovery
+  - verification never calls the compiler — a test patches `compile_intent` to raise and it still passes
+  - the test that justifies the design: `7+5` and `6+6` both yield 12, and each artifact fails against the other's intent
+  - full chain demonstrated: intent → artifact → hash, each independently checkable
+  - CLI `alp intent compile|verify`, samples in `samples/intents/`
+  - the coverage ratchet caught two requirements in my own spec written as observations rather than rules; both now normative
+  - suite `156` -> `179`
+
 ### Total
 
-- `11.0h`
+- `13.0h`
 
 ## 2026-08-27
 

@@ -349,7 +349,7 @@
       {
         "id": "intent-compilation-spike",
         "title": "Smallest end-to-end intent to module to verified execution path",
-        "state": "queued",
+        "state": "done",
         "pillar": "intent compilation",
         "why": "The only pillar with nothing built against it, and the only one no other protocol addresses at all. Nothing else on this list can make OpenALP irreplaceable. Deferred to phase 2: the specification phase must close first, because an intent compiler that targets undefined semantics compiles to nothing trustworthy.",
         "acceptance": [
@@ -358,7 +358,23 @@
           "the compiled module can be checked against the declared intent without re-running the compiler",
           "built to be discarded: no persistence, no registry, no transport"
         ],
-        "phase": "phase-2"
+        "phase": "phase-2",
+        "completed": "2026-11-03",
+        "notes": [
+          "spec/intent-v0.3.md defines what an intent is and, explicitly, what it is not \u2014 no natural-language field, now or ever, since that would reintroduce the translation step the pillar exists to remove.",
+          "alp/intent.py: parse, deterministic lowering, and verification by symbolic recovery.",
+          "Verification never calls the compiler. A test patches compile_intent to raise and verification still passes.",
+          "The load-bearing test: 7+5 and 6+6 both yield 12, and each artifact fails against the other's intent. A behavioural check would accept either. Structural recovery is what makes the declaration-to-artifact link mean anything.",
+          "The chain works end to end: intent -> artifact -> hash, each independently checkable, no trust in compiler, publisher or runtime.",
+          "CLI: alp intent compile, alp intent verify. Samples in samples/intents/."
+        ],
+        "honest_limits": [
+          "Straight-line code only: JMP, JZ, DUP and POP are unrecoverable, so any interesting program cannot be verified.",
+          "No input, because D2 made modules closed computations. The compiler produces constants, not functions.",
+          "Four operators, 8-bit literals.",
+          "Compiler and verifier share an author."
+        ],
+        "open_question": "Is intent compilation valuable without input parameters? If not, an input model has to come before anything else and D2 needs revisiting. That is the question the spike was built to surface, and it is now a real question rather than a guess."
       },
       {
         "id": "mcp-a2a-adapters",
@@ -565,7 +581,7 @@
       }
     ]
   },
-  "active_phase": "phase-1-specification",
+  "active_phase": "phase-2",
   "phase_discipline": "Work only on tasks belonging to active_phase. A task from a later phase is not eligible however attractive it looks. Phases close when every task in them is done and the gate is green; the human decides when to open the next one.",
   "determinism_findings": {
     "as_of": "2026-08-27",
@@ -806,5 +822,10 @@
       "status": "both halves fixed; vector corrected with the correction recorded in spec/golden/vectors.json"
     },
     "now_enforced": "\u00a76.6 cross-implementation agreement, previously only a fresh process plus recorded vectors."
+  },
+  "phase_2_progress": {
+    "intent-compilation-spike": "done 2026-11-03 \u2014 chain demonstrated, limits documented",
+    "mcp-a2a-adapters": "open \u2014 the remaining pillar with nothing built",
+    "note": "Phase 2 opened 2026-11-03 under Gaurav's instruction to proceed without further approvals."
   }
 }

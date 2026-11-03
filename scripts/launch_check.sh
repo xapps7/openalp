@@ -30,6 +30,9 @@ test -f "$ROOT/spec/golden/vectors.json"
 test -f "$ROOT/spec/conformance-map.json"
 PYTHONPATH="$ROOT" python3 -m unittest tests.test_canonical tests.test_profile tests.test_golden tests.test_hashing tests.test_normative_coverage -q
 PYTHONPATH="$ROOT" python3 -m alp.cli hash "$ROOT/samples/add.alp" >/tmp/openalp-hash.out
+PYTHONPATH="$ROOT" python3 -m alp.cli intent compile "$ROOT/samples/intents/greet.intent.json" --out /tmp/openalp-greet.alp >/tmp/openalp-intent-compile.out
+PYTHONPATH="$ROOT" python3 -m alp.cli intent verify /tmp/openalp-greet.alp --intent "$ROOT/samples/intents/greet.intent.json" >/tmp/openalp-intent-verify.out
+test -f "$ROOT/spec/intent-v0.3.md"
 PYTHONPATH="$ROOT" python3 -m unittest tests.test_conformance -q
 test -f "$ROOT/docs/status.json"
 PYTHONPATH="$ROOT" python3 -c "import json,sys; d=json.load(open('$ROOT/docs/status.json')); sys.exit(0 if d.get('week',{}).get('tasks') else 1)"
