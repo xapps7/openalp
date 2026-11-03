@@ -80,6 +80,7 @@ class RatchetTests(unittest.TestCase):
         out = []
         for doc, mapping in DOCS.items():
             label = ("semantics" if "DETERMINISTIC" in doc
+                     else "interop" if "interop" in doc
                      else "intent" if "intent" in doc else "encoding")
             out += [f"{label} §{s}" for s, e in mapping.items() if not e["tests"]]
         return sorted(out)

@@ -104,9 +104,22 @@
   - the coverage ratchet caught two requirements in my own spec written as observations rather than rules; both now normative
   - suite `156` -> `179`
 
+### Block 8
+
+- Duration: `1.5h`
+- Focus: `mcp-a2a-adapters` — the last pillar, phase 2 closed
+- Output:
+  - `spec/interop-embedding-v0.3.md` + `alp/interop.py`: the capsule — artifact plus profile, optionally intent and the sender's claimed result
+  - claimed results are claims, not evidence; the recipient recomputes, and a lying claim is caught
+  - five things a recipient establishes from the capsule alone, offline, trusting nobody
+  - capsule is OpenALP's contract; MCP and A2A wrapper shapes are theirs. A test asserts the guarantees are byte-identical with and without a wrapper
+  - CLI `alp interop embed|verify`, both host formats
+  - the ratchet again caught a prohibition in my own spec written as an observation
+  - suite `179` -> `197`; all four pillars now have something built against them
+
 ### Total
 
-- `13.0h`
+- `14.5h`
 
 ## 2026-08-27
 

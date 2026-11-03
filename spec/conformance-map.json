@@ -211,6 +211,34 @@
           "tests.test_intent.VerificationTests.test_unrecoverable_is_distinguished_from_unverified"
         ]
       }
+    },
+    "spec/interop-embedding-v0.3.md": {
+      "1.1": {
+        "tests": [
+          "tests.test_interop.CapsuleTests.test_the_profile_is_required"
+        ]
+      },
+      "1.2": {
+        "tests": [
+          "tests.test_interop.CapsuleTests.test_unknown_fields_are_rejected"
+        ]
+      },
+      "1.3": {
+        "tests": [
+          "tests.test_interop.CapsuleTests.test_a_lying_hash_claim_is_caught",
+          "tests.test_interop.CapsuleTests.test_a_lying_result_claim_is_caught"
+        ]
+      },
+      "1.4": {
+        "tests": [
+          "tests.test_interop.CapsuleTests.test_a_capsule_carries_no_identity_or_time"
+        ]
+      },
+      "5": {
+        "tests": [
+          "tests.test_interop.EmbeddingTests.test_guarantees_do_not_depend_on_the_wrapper"
+        ]
+      }
     }
   }
 }

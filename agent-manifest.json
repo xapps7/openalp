@@ -11,7 +11,9 @@
     ".sha256.json",
     ".sig.json",
     ".rsa.sig.json",
-    "ALP-Hello"
+    "ALP-Hello",
+    ".intent.json",
+    ".capsule.json"
   ],
   "dependencies": {
     "python": ">=3.10",
@@ -31,7 +33,11 @@
     "python3 -m alp.cli checksum verify <module.alp>",
     "python3 -m alp.cli sign verify <module.alp> --key <shared_key>",
     "python3 -m alp.cli handshake validate <hello.json>",
-    "python3 -m alp.cli run <module.alp>"
+    "python3 -m alp.cli run <module.alp>",
+    "python3 -m alp.cli intent compile <intent.json> --out <module.alp>",
+    "python3 -m alp.cli intent verify <module.alp> --intent <intent.json>",
+    "python3 -m alp.cli interop embed <module.alp> --intent <intent.json> --format mcp --out <capsule.json>",
+    "python3 -m alp.cli interop verify <capsule.json> --format mcp"
   ],
   "entrypoints": {
     "agent_page": "web/agent.html",
@@ -42,7 +48,10 @@
     "semantics": "docs/DETERMINISTIC_SEMANTICS.md",
     "encoding": "docs/CANONICAL_ENCODING.md",
     "golden_vectors": "spec/golden/vectors.json",
-    "second_implementation": "impl/c/alpvm.c"
+    "second_implementation": "impl/c/alpvm.c",
+    "intent_spec": "spec/intent-v0.3.md",
+    "interop_spec": "spec/interop-embedding-v0.3.md",
+    "conformance_map": "spec/conformance-map.json"
   },
   "security": {
     "model": "docs/SECURITY_MODEL.md",
@@ -55,5 +64,9 @@
     ],
     "notes": "rsa-demo uses a 24-bit unpadded modulus and provides no security. Sender identity is not authenticated; the transport layer assumes a trusted network."
   },
-  "install_note": "git_clone is the only supported route. The release tarball was removed on 2026-11-03: the published v0.1.1 archive was a 2026-03-17 snapshot containing neither this manifest, nor docs/status.json, nor docs/AGENT_RUNBOOK.md, and it passed its own older checks, so an agent installing the documented way silently worked a seven-month-old repo and never learned. No tarball is better than a stale one."
+  "install_note": "git_clone is the only supported route. The release tarball was removed on 2026-11-03: the published v0.1.1 archive was a 2026-03-17 snapshot containing neither this manifest, nor docs/status.json, nor docs/AGENT_RUNBOOK.md, and it passed its own older checks, so an agent installing the documented way silently worked a seven-month-old repo and never learned. No tarball is better than a stale one.",
+  "media_types": {
+    "module": "application/vnd.openalp.module",
+    "capsule": "application/vnd.openalp.capsule+json"
+  }
 }

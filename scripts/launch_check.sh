@@ -33,6 +33,9 @@ PYTHONPATH="$ROOT" python3 -m alp.cli hash "$ROOT/samples/add.alp" >/tmp/openalp
 PYTHONPATH="$ROOT" python3 -m alp.cli intent compile "$ROOT/samples/intents/greet.intent.json" --out /tmp/openalp-greet.alp >/tmp/openalp-intent-compile.out
 PYTHONPATH="$ROOT" python3 -m alp.cli intent verify /tmp/openalp-greet.alp --intent "$ROOT/samples/intents/greet.intent.json" >/tmp/openalp-intent-verify.out
 test -f "$ROOT/spec/intent-v0.3.md"
+test -f "$ROOT/spec/interop-embedding-v0.3.md"
+PYTHONPATH="$ROOT" python3 -m alp.cli interop embed /tmp/openalp-greet.alp --intent "$ROOT/samples/intents/greet.intent.json" --format mcp --out /tmp/openalp-capsule.json >/dev/null
+PYTHONPATH="$ROOT" python3 -m alp.cli interop verify /tmp/openalp-capsule.json --format mcp >/tmp/openalp-interop-verify.out
 PYTHONPATH="$ROOT" python3 -m unittest tests.test_conformance -q
 test -f "$ROOT/docs/status.json"
 PYTHONPATH="$ROOT" python3 -c "import json,sys; d=json.load(open('$ROOT/docs/status.json')); sys.exit(0 if d.get('week',{}).get('tasks') else 1)"

@@ -26,7 +26,7 @@
       "id": "intent",
       "name": "Intent compilation",
       "pillar": true,
-      "state": "not_started"
+      "state": "spike complete"
     },
     {
       "id": "verification",
@@ -38,7 +38,7 @@
       "id": "interop",
       "name": "Protocol-independent interoperability",
       "pillar": true,
-      "state": "not_started"
+      "state": "shipped"
     },
     {
       "id": "transport",
@@ -379,7 +379,7 @@
       {
         "id": "mcp-a2a-adapters",
         "title": "Carry a verifiable OpenALP module inside an MCP tool result and an A2A artifact",
-        "state": "queued",
+        "state": "done",
         "pillar": "protocol-independent interoperability",
         "why": "Makes OpenALP complementary to the protocols it cannot beat. An A2A Artifact part and an MCP structured result both have a slot with no executable semantics; this fills it. Deferred to phase 2: the specification phase must close first, because an intent compiler that targets undefined semantics compiles to nothing trustworthy.",
         "acceptance": [
@@ -387,7 +387,16 @@
           "round trip: module in, verify, execute, identical result",
           "no OpenALP transport involved in either path"
         ],
-        "phase": "phase-2"
+        "phase": "phase-2",
+        "completed": "2026-11-03",
+        "notes": [
+          "spec/interop-embedding-v0.3.md plus alp/interop.py.",
+          "The unit is a capsule: artifact + profile, optionally intent and the sender's claimed result and hash.",
+          "Claimed results are claims, not evidence \u2014 the recipient recomputes. A lying claim is caught, which is the whole value of recording it.",
+          "Five things a recipient establishes from the capsule alone, offline, trusting nobody: canonical encoding, the result, its hash, whether the sender's claims hold, and whether the artifact realises the declared intent.",
+          "Deliberate split: the capsule is OpenALP's contract; the MCP and A2A wrapper shapes belong to those protocols. A test asserts the guarantees are identical with and without a wrapper, so a host renaming a field cannot weaken them.",
+          "No delivery, no sender authentication, no discovery \u2014 all explicitly the host's job."
+        ]
       }
     ]
   },
@@ -824,8 +833,14 @@
     "now_enforced": "\u00a76.6 cross-implementation agreement, previously only a fresh process plus recorded vectors."
   },
   "phase_2_progress": {
-    "intent-compilation-spike": "done 2026-11-03 \u2014 chain demonstrated, limits documented",
-    "mcp-a2a-adapters": "open \u2014 the remaining pillar with nothing built",
-    "note": "Phase 2 opened 2026-11-03 under Gaurav's instruction to proceed without further approvals."
+    "intent-compilation-spike": "done 2026-11-03",
+    "mcp-a2a-adapters": "done 2026-11-03",
+    "state": "complete \u2014 all four pillars now have something built against them"
+  },
+  "pillar_status": {
+    "deterministic machine representation": "shipped and enforced; second implementation agrees on all 19 golden vectors",
+    "verifiable execution": "shipped; canonical result hash, trap results hashable, module signing (demo-grade crypto, see SECURITY_MODEL.md)",
+    "intent compilation": "spike only; chain demonstrated, limited to straight-line code with no input",
+    "protocol-independent interoperability": "shipped; capsule embedding for MCP and A2A, no transport"
   }
 }

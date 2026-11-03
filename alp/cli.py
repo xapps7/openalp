@@ -12,6 +12,7 @@ from .canonical import CanonicalError
 from .format import ALPFormatError, parse_module
 from .hashing import hash_module_file
 from .intent import IntentError, compile_intent, load_intent, verify as verify_intent
+from .interop import EMBEDDINGS, InteropError, load_capsule, make_capsule, verify_capsule
 from .handshake import HandshakeError, compatibility, parse_hello
 from .integrity import (
     create_manifest,
@@ -183,6 +184,40 @@ def cmd_intent_verify(args: argparse.Namespace) -> int:
         intent = load_intent(pathlib.Path(args.intent))
         report = verify_intent(pathlib.Path(args.path).read_bytes(), intent)
     except (OSError, ALPFormatError, IntentError) as exc:
+        print(f"ERROR: {exc}")
+        return 1
+    print(json.dumps(report))
+    return 0 if report["verified"] else 1
+
+
+def cmd_interop_embed(args: argparse.Namespace) -> int:
+    """Wrap an artifact as a capsule, optionally inside an MCP or A2A shape."""
+    try:
+        artifact = pathlib.Path(args.path).read_bytes()
+        intent = load_intent(pathlib.Path(args.intent)) if args.intent else None
+        capsule = make_capsule(artifact, _resolve_profile(args), intent)
+        payload = capsule if args.format == "capsule" else EMBEDDINGS[args.format][0](capsule)
+        text = json.dumps(payload, indent=2) + "\n"
+        if args.out:
+            pathlib.Path(args.out).write_text(text)
+        else:
+            print(text, end="")
+    except (OSError, ALPFormatError, CanonicalError, IntentError, InteropError, ProfileError) as exc:
+        print(f"ERROR: {exc}")
+        return 1
+    if args.out:
+        print(json.dumps({"status": "embedded", "format": args.format, "out": args.out}))
+    return 0
+
+
+def cmd_interop_verify(args: argparse.Namespace) -> int:
+    """Verify a capsule, or one embedded in an MCP result or A2A artifact."""
+    try:
+        payload = load_capsule(pathlib.Path(args.path))
+        if args.format != "capsule":
+            payload = EMBEDDINGS[args.format][1](payload)
+        report = verify_capsule(payload)
+    except (OSError, ALPFormatError, CanonicalError, InteropError, ProfileError) as exc:
         print(f"ERROR: {exc}")
         return 1
     print(json.dumps(report))
@@ -418,6 +453,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_intent_verify.add_argument("path")
     p_intent_verify.add_argument("--intent", required=True)
     p_intent_verify.set_defaults(func=cmd_intent_verify)
+
+    p_interop = sub.add_parser("interop", help="carry a verifiable computation inside MCP or A2A")
+    p_interop_sub = p_interop.add_subparsers(dest="interop_command", required=True)
+    p_embed = p_interop_sub.add_parser("embed", help="wrap an artifact as a capsule")
+    p_embed.add_argument("path")
+    p_embed.add_argument("--intent", default=None)
+    p_embed.add_argument("--format", choices=["capsule", "mcp", "a2a"], default="capsule")
+    p_embed.add_argument("--out", default=None)
+    _add_profile_args(p_embed)
+    p_embed.set_defaults(func=cmd_interop_embed)
+    p_verify = p_interop_sub.add_parser("verify", help="verify a capsule from the capsule alone")
+    p_verify.add_argument("path")
+    p_verify.add_argument("--format", choices=["capsule", "mcp", "a2a"], default="capsule")
+    p_verify.set_defaults(func=cmd_interop_verify)
 
     p_decompile = sub.add_parser("decompile", help="decompile an ALP module to Python-like code")
     p_decompile.add_argument("path")

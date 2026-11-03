@@ -38,6 +38,12 @@
       "path": "spec/intent-v0.3.md",
       "kind": "intent-compilation",
       "status": "spike"
+    },
+    {
+      "id": "interop-embedding-v0.3",
+      "path": "spec/interop-embedding-v0.3.md",
+      "kind": "interop-embedding",
+      "status": "active"
     }
   ],
   "withdrawn": [
