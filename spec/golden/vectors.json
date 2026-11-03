@@ -15,9 +15,7 @@
     "trap.stack_underflow",
     "trap.step_budget_exceeded"
   ],
-  "trap_codes_not_covered": {
-    "trap.invalid_opcode": "Unreachable by a valid artifact: parse_module rejects an unknown opcode before execution begins, so no module containing one can be built. The runtime check is defensive and cannot be exercised by a golden vector."
-  },
+  "trap_codes_not_covered": {},
   "vectors": [
     {
       "id": "wrap-mul-overflow",
@@ -447,5 +445,6 @@
       "CANONICAL_ENCODING.md section 4 \u2014 `steps` is the steps executed, including the trapping step."
     ],
     "root_cause": "alp/vm.py's stack guard raised a trap without the execution frame, so `steps` defaulted to 0 and any output produced before the trap was discarded. Both halves are fixed; the second was not visible in any vector."
-  }
+  },
+  "trap_codes_note": "All five reportable trap codes have vectors. trap.invalid_opcode was removed from the set on 2026-11-03 (decision D3): section 1.9 makes an unknown opcode a parse-time rejection, so no conforming implementation can report one. The two implementations had disagreed on where to reject, which is what surfaced the ambiguity (finding F9)."
 }

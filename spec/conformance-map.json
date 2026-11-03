@@ -39,9 +39,12 @@
       },
       "1.9": {
         "tests": [
-          "tests.test_malformed.MalformedModuleTests.test_reject_unknown_opcode"
+          "tests.test_malformed.MalformedModuleTests.test_reject_unknown_opcode",
+          "tests.test_profile.TrapTaxonomyTests.test_an_unknown_opcode_is_rejected_before_execution",
+          "tests.test_profile.TrapTaxonomyTests.test_invalid_opcode_is_not_a_reportable_trap",
+          "tests.test_second_implementation.SecondImplementationTests.test_the_second_implementation_rejects_non_canonical_artifacts"
         ],
-        "note": "Rejected at parse rather than execution, which is stricter than the rule requires."
+        "note": "Decision D3 made this a parse-time obligation, so both implementations reject before execution."
       },
       "2.3": {
         "tests": [

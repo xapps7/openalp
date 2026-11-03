@@ -67,9 +67,19 @@
   - §6.6 cross-implementation agreement is now enforced, not approximated
   - new finding F9: Python rejects unknown opcodes at parse, C traps at runtime, and the spec does not say which is right
 
+### Block 5
+
+- Duration: `0.5h`
+- Focus: `D3` — resolving F9 myself, on delegation
+- Output:
+  - §1.9 rewritten: an unknown opcode is a parse-time rejection, so such a module has no result and no hash
+  - reportable trap set shrinks from six codes to five; `trap.invalid_opcode` removed
+  - C implementation gains `validate_opcodes()` and now rejects at parse like Python
+  - rationale and the rejected alternative recorded in `status.json`
+
 ### Total
 
-- `9.0h`
+- `9.5h`
 
 ## 2026-08-27
 

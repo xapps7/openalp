@@ -28,7 +28,7 @@ A conforming implementation is a stack machine over 64-bit signed integers.
 6. `HALT` terminates execution normally. The result is the state at that moment.
 7. Execution that is neither halted nor trapped when the step counter reaches the profile's `step_budget` MUST trap as `trap.step_budget_exceeded` (§6).
 8. An instruction pointer outside the instruction stream MUST trap as `trap.ip_out_of_range`. Running off the end of a module whose last instruction is not `HALT` is this case, not a normal halt.
-9. An opcode outside the defined set MUST trap as `trap.invalid_opcode`. Implementations MUST NOT treat unknown opcodes as no-ops.
+9. A module containing an opcode outside the defined set is not a valid artifact. An implementation MUST reject it while parsing and MUST NOT begin execution, so such a module has no result and no hash. Implementations MUST NOT treat an unknown opcode as a no-op, and MUST NOT accept the module and trap later: the two behaviours are distinguishable, because one produces a hashable trap and the other produces nothing.
 
 ## 2. Ordering rules
 
@@ -76,11 +76,12 @@ Decision D1. The model is 64-bit two's complement, matching WebAssembly.
 | `trap.stack_underflow` | an operation needs more operands than the stack holds |
 | `trap.div_by_zero` | `DIV` with a zero divisor |
 | `trap.div_overflow` | `DIV` computing `-2^63 / -1` |
-| `trap.invalid_opcode` | an opcode outside the defined set |
 | `trap.ip_out_of_range` | the instruction pointer leaves the instruction stream |
 | `trap.step_budget_exceeded` | the step counter reaches the profile's `step_budget` |
 
 3. Implementations MUST NOT add codes to this set, and MUST NOT report a trap with a code outside it. Extending the set is a protocol version change.
+
+There is deliberately no code for an invalid opcode: §1.9 makes that a parse-time rejection, so no conforming implementation can reach execution with one.
 4. A trap code is the comparable identity. Any human-readable detail accompanying it is non-normative and MUST NOT enter any hash or comparison.
 5. A trap is terminal. There is no handler, no recovery, no resumption, and no way for a module to observe that a trap occurred.
 6. Two conforming implementations given the same artifact and profile MUST trap with the same code at the same step count.

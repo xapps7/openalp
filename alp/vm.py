@@ -42,11 +42,12 @@ class VMTrap(VMError):
 # F5: the closed set of canonical trap codes. A trap is an identified,
 # comparable outcome of execution, not an absence of one. Two conforming
 # implementations must agree on which of these a given execution produces.
+# trap.invalid_opcode is absent on purpose: section 1.9 makes an unknown
+# opcode a parse-time rejection, so execution can never see one.
 TRAP_CODES = (
     "trap.stack_underflow",
     "trap.div_by_zero",
     "trap.div_overflow",
-    "trap.invalid_opcode",
     "trap.ip_out_of_range",
     "trap.step_budget_exceeded",
 )
@@ -180,7 +181,10 @@ def run_module(module: Module, profile: ExecutionProfile, trace: bool = False) -
             # PUSH_CONST sign-extended and PRINT_CHAR demanded 0..255 (F3).
             output_bytes.append(value & 0xFF)
         else:
-            raise VMTrap("trap.invalid_opcode", f"opcode={op:#04x}", steps, tuple(stack), bytes(output_bytes), profile)
+            # Unreachable: parse_module rejects unknown opcodes (section 1.9).
+            # Kept as an internal assertion, deliberately not a trap -- a
+            # reportable trap here would contradict the closed set.
+            raise VMError(f"unreachable: unknown opcode {op:#04x} survived parsing")
 
         if trace_lines is not None:
             trace_lines.append(f"step={steps} ip={curr_ip} op={op:#04x} stack={stack}")

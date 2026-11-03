@@ -100,16 +100,16 @@ static void sha256_final(sha256_t *s, char *out_hex) {
 #define TRAP_STACK_UNDERFLOW    1
 #define TRAP_DIV_BY_ZERO        2
 #define TRAP_DIV_OVERFLOW       3
-#define TRAP_INVALID_OPCODE     4
-#define TRAP_IP_OUT_OF_RANGE    5
-#define TRAP_BUDGET_EXCEEDED    6
+#define TRAP_IP_OUT_OF_RANGE    4
+#define TRAP_BUDGET_EXCEEDED    5
+/* No trap for an unknown opcode: section 1.9 makes that a parse-time
+ * rejection, so execution can never see one. See validate_opcodes(). */
 
 static const char *trap_name(int t) {
     switch (t) {
     case TRAP_STACK_UNDERFLOW: return "trap.stack_underflow";
     case TRAP_DIV_BY_ZERO:     return "trap.div_by_zero";
     case TRAP_DIV_OVERFLOW:    return "trap.div_overflow";
-    case TRAP_INVALID_OPCODE:  return "trap.invalid_opcode";
     case TRAP_IP_OUT_OF_RANGE: return "trap.ip_out_of_range";
     case TRAP_BUDGET_EXCEEDED: return "trap.step_budget_exceeded";
     default: return "";
@@ -202,7 +202,9 @@ static result_t execute(const uint8_t *code, size_t count, uint16_t entry, uint6
             out[out_len++] = (uint8_t)((uint64_t)v & 0xFF);
             break;
         }
-        default: trap = TRAP_INVALID_OPCODE; goto done;            /* 1.9 */
+        default: /* unreachable: validate_opcodes() rejected this at parse */
+            fprintf(stderr, "unreachable: unknown opcode survived parsing\n");
+            exit(3);
         }
         if (halted) break;
     }
@@ -216,6 +218,19 @@ done:
     r.output = out;
     r.out_len = out_len;
     return r;
+}
+
+/* Section 1.9: a module carrying an unknown opcode is not a valid
+ * artifact. Reject it while parsing; do not accept it and trap later. The
+ * two are distinguishable -- one yields a hashable trap, the other
+ * yields nothing -- so the spec picks one. */
+static int validate_opcodes(const uint8_t *code, size_t count) {
+    size_t i;
+    for (i = 0; i < count; i++) {
+        uint8_t op = code[i * INSTR_SIZE];
+        if (op > 0x0B) return 0;
+    }
+    return 1;
 }
 
 /* ------------------------------------------------- canonical JSON output */
@@ -281,6 +296,10 @@ int main(int argc, char **argv) {
     count = (uint16_t)(raw[10] | raw[11] << 8);
     if (raw_len != (size_t)HEADER_SIZE + (size_t)count * INSTR_SIZE) {
         fprintf(stderr, "non-canonical length\n"); return 2;
+    }
+
+    if (!validate_opcodes(raw + HEADER_SIZE, count)) {
+        fprintf(stderr, "unknown opcode\n"); return 2;
     }
 
     r = execute(raw + HEADER_SIZE, count, entry, budget);

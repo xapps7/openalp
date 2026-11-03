@@ -148,9 +148,20 @@ class TrapTaxonomyTests(unittest.TestCase):
                      "trap.step_budget_exceeded"):
             self.assertIn(code, TRAP_CODES)
 
+    def test_invalid_opcode_is_not_a_reportable_trap(self) -> None:
+        # Decision D3: section 1.9 rejects an unknown opcode at parse, so a
+        # conforming implementation never reports one.
+        self.assertNotIn("trap.invalid_opcode", TRAP_CODES)
+
+    def test_an_unknown_opcode_is_rejected_before_execution(self) -> None:
+        from alp.format import ALPFormatError, encode_module
+
+        with self.assertRaises(ALPFormatError):
+            encode_module(mod([Instruction(0xFE, 0, 0, 0)]))
+
     def test_taxonomy_is_closed_and_unique(self) -> None:
         self.assertEqual(len(TRAP_CODES), len(set(TRAP_CODES)))
-        self.assertEqual(len(TRAP_CODES), 6)
+        self.assertEqual(len(TRAP_CODES), 5)
         for code in TRAP_CODES:
             self.assertTrue(code.startswith("trap."), code)
 

@@ -642,7 +642,7 @@
         "observed": "Python rejects an unknown opcode at parse time (ALPFormatError, no result at all); the C implementation accepts the module and traps at runtime with trap.invalid_opcode. Both satisfy \u00a71.9 as written.",
         "consequence": "The two implementations disagree on whether such an artifact has a canonical result. One produces a hashable trap; the other produces nothing. The spec does not say which is correct, so neither can be called non-conforming.",
         "recommended_resolution": "Decide whether validation is a parse-time or execution-time obligation, and say so in \u00a71.9. Parse-time rejection is the stricter reading and makes trap.invalid_opcode dead code worth removing from the closed set.",
-        "status": "open \u2014 found by the second implementation, needs a human decision",
+        "status": "resolved by D3-opcode-validation-is-parse-time, implemented in both implementations 2026-11-03",
         "decision_owner": "human"
       }
     ],
@@ -701,6 +701,25 @@
       ],
       "rationale": "Far less surface to make deterministic, and provable within this phase. Honest about what the VM actually is today rather than specifying an input mechanism that does not exist.",
       "permanence": "Reversible by extension, not by amendment. Adding input later means a new profile field and a new preimage version."
+    },
+    {
+      "id": "D3-opcode-validation-is-parse-time",
+      "decided": "2026-11-03",
+      "decided_by": "Claude, on Gaurav's explicit delegation of the open decisions",
+      "resolves": [
+        "F9"
+      ],
+      "summary": "An unknown opcode is a parse-time rejection, not a runtime trap. trap.invalid_opcode leaves the reportable set.",
+      "normative": [
+        "A module containing an opcode outside the defined set is not a valid artifact.",
+        "An implementation MUST reject it while parsing and MUST NOT begin execution.",
+        "Such a module therefore has no result and no hash.",
+        "An implementation MUST NOT accept the module and trap later: one behaviour yields a hashable trap and the other yields nothing, so they are distinguishable and the spec picks one.",
+        "The reportable trap set shrinks from six codes to five."
+      ],
+      "rationale": "Python already rejected at parse and C trapped at runtime, and \u00a71.9 as written permitted both. Parse-time is the stricter reading and matches the encoding rule that non-canonical input is rejected rather than repaired. It also gives the right answer to the underlying question: an artifact with an undefined opcode is not a valid artifact, so it should not have a result at all.",
+      "alternative_rejected": "Runtime trapping would have given invalid artifacts a hashable outcome, which makes them look like legitimate executions and weakens the claim that a hash identifies a valid computation.",
+      "permanence": "Removing a code from the reportable set is a protocol change. Done now, pre-1.0, while nothing depends on it."
     }
   ],
   "invariant": "same artifact + same execution profile = same canonical result hash",
