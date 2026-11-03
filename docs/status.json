@@ -44,7 +44,7 @@
       "id": "transport",
       "name": "Transport abstraction",
       "pillar": false,
-      "state": "scheduled_for_removal"
+      "state": "removed 2026-11-03 (D4)"
     },
     {
       "id": "identity",
@@ -332,16 +332,19 @@
       {
         "id": "deprecate-transport-surface",
         "title": "Remove ordering, status model, retry, deadlines and receipt store from alp/transport",
-        "state": "open",
+        "state": "done",
         "pillar": "verifiable execution",
         "why": "783 lines of transport against a 441-line deterministic core. Retain only content-derived computation identity and payload integrity binding.",
-        "blocked_reason": "Awaiting human approval. This deletes working, tested code shipped the same day.",
         "acceptance": [
           "alp/transport reduced to identity and integrity binding",
           "spec/transport-semantics-v0.2.md withdrawn with a note explaining why",
           "no loss of any capability that strengthens a pillar"
         ],
-        "phase": "phase-0-cleanup"
+        "phase": "phase-0-cleanup",
+        "completed": "2026-11-03",
+        "notes": [
+          "Executed under D4. 1,274 lines removed; suite 194 -> 156 with no loss of pillar-strengthening capability."
+        ]
       },
       {
         "id": "intent-compilation-spike",
@@ -470,7 +473,8 @@
         "a2a": "yes",
         "tool_calling": "yes",
         "verdict": "remove",
-        "reason": "A2A mandates that implementations deliver events in generation order regardless of binding. Every queue and transport solves this. Strengthens no pillar."
+        "reason": "A2A mandates that implementations deliver events in generation order regardless of binding. Every queue and transport solves this. Strengthens no pillar.",
+        "executed": "2026-11-03 (D4)"
       },
       {
         "feature": "Eight-state execution status model",
@@ -479,7 +483,8 @@
         "a2a": "yes",
         "tool_calling": "partial",
         "verdict": "remove",
-        "reason": "A2A TaskState already defines working, input-required, auth-required, completed, failed, canceled and rejected. MCP has a tasks extension with polling. This is a reimplementation with different spelling."
+        "reason": "A2A TaskState already defines working, input-required, auth-required, completed, failed, canceled and rejected. MCP has a tasks extension with polling. This is a reimplementation with different spelling.",
+        "executed": "2026-11-03 (D4)"
       },
       {
         "feature": "Retry, exponential backoff, max_attempts",
@@ -488,7 +493,8 @@
         "a2a": "no",
         "tool_calling": "yes",
         "verdict": "remove",
-        "reason": "A2A deliberately leaves retry to implementations, so this is not duplicated by spec. It is still solved by every transport in existence and strengthens no pillar. Rejected on pillar grounds, not duplication grounds."
+        "reason": "A2A deliberately leaves retry to implementations, so this is not duplicated by spec. It is still solved by every transport in existence and strengthens no pillar. Rejected on pillar grounds, not duplication grounds.",
+        "executed": "2026-11-03 (D4)"
       },
       {
         "feature": "Deadlines, logical clock, clock policy, quantization",
@@ -497,7 +503,8 @@
         "a2a": "no",
         "tool_calling": "yes",
         "verdict": "remove",
-        "reason": "Same reasoning as retry. The determinism argument that motivated the logical clock exists only because the deadline feature exists; removing the feature removes the problem it solves."
+        "reason": "Same reasoning as retry. The determinism argument that motivated the logical clock exists only because the deadline feature exists; removing the feature removes the problem it solves.",
+        "executed": "2026-11-03 (D4)"
       },
       {
         "feature": "Idempotency receipt store, duplicate status",
@@ -506,7 +513,8 @@
         "a2a": "partial",
         "tool_calling": "yes",
         "verdict": "remove as feature, retain as property",
-        "reason": "Content-derived identity makes deduplication free for anyone who wants it. Shipping a receipt store means owning operating state OpenALP has no business owning."
+        "reason": "Content-derived identity makes deduplication free for anyone who wants it. Shipping a receipt store means owning operating state OpenALP has no business owning.",
+        "executed": "2026-11-03 (D4)"
       },
       {
         "feature": "Agent identity, sender attribution, key rotation, revocation",
@@ -515,7 +523,8 @@
         "a2a": "yes",
         "tool_calling": "yes",
         "verdict": "remove from roadmap",
-        "reason": "A2A declares API key, HTTP basic and bearer, OAuth 2.0, OpenID Connect and mutual TLS in agent cards. MCP 2026-07-28 hardened authorization with RFC 9207 issuer validation and Client ID Metadata Documents. Building sender identity is rebuilding solved infrastructure badly. Signing the module stays; authenticating the sender goes."
+        "reason": "A2A declares API key, HTTP basic and bearer, OAuth 2.0, OpenID Connect and mutual TLS in agent cards. MCP 2026-07-28 hardened authorization with RFC 9207 issuer validation and Client ID Metadata Documents. Building sender identity is rebuilding solved infrastructure badly. Signing the module stays; authenticating the sender goes.",
+        "executed": "2026-11-03 (D4)"
       },
       {
         "feature": "Package registry foundations",
@@ -524,7 +533,8 @@
         "a2a": "no",
         "tool_calling": "partial",
         "verdict": "remove from roadmap",
-        "reason": "An MCP registry exists. More fundamentally, content addressing is what a registry is for: if modules are addressed by hash, the registry is a cache someone else can run."
+        "reason": "An MCP registry exists. More fundamentally, content addressing is what a registry is for: if modules are addressed by hash, the registry is a cache someone else can run.",
+        "executed": "2026-11-03 (D4)"
       },
       {
         "feature": "Economic hooks, metering, settlement",
@@ -720,6 +730,40 @@
       "rationale": "Python already rejected at parse and C trapped at runtime, and \u00a71.9 as written permitted both. Parse-time is the stricter reading and matches the encoding rule that non-canonical input is rejected rather than repaired. It also gives the right answer to the underlying question: an artifact with an undefined opcode is not a valid artifact, so it should not have a result at all.",
       "alternative_rejected": "Runtime trapping would have given invalid artifacts a hashable outcome, which makes them look like legitimate executions and weakens the claim that a hash identifies a valid computation.",
       "permanence": "Removing a code from the reportable set is a protocol change. Done now, pre-1.0, while nothing depends on it."
+    },
+    {
+      "id": "D4-delete-transport-surface",
+      "decided": "2026-11-03",
+      "decided_by": "Claude, on Gaurav's explicit delegation of the open decisions",
+      "summary": "The transport abstraction layer is removed. 1,274 lines of implementation and tests deleted.",
+      "removed": [
+        "alp/transport/ (783 lines): envelope, receipt store, eight-state status model, retry and backoff, logical clock and deadlines, per-stream ordering",
+        "tests/test_transport.py (38 tests)",
+        "the three alp transport CLI commands",
+        "samples/add.alpe.json",
+        "transport entries in agent-manifest.json execution_order and artifacts"
+      ],
+      "withdrawn_not_deleted": [
+        "spec/transport-envelope-v0.2.json and spec/transport-semantics-v0.2.md keep their files, marked withdrawn, and are listed under spec/index.json `withdrawn` rather than `documents`."
+      ],
+      "rationale": "A2A already mandates ordered event delivery regardless of binding and defines the task states this reimplemented; retry, deadlines and idempotency are solved by any queue. None of it strengthened a pillar. It was 783 lines against a 441-line deterministic core, so the duplicated surface was larger than the thesis, and agent-manifest.json advertised it as steps 2 and 3 of the execution order \u2014 every agent discovering the repo met the redundant layer first.",
+      "nothing_pillar_strengthening_was_lost": "The audit had marked content-derived identity as 'keep, reframed'. That concept now lives in a better place: canonical_preimage() hashes the artifact bytes directly, so identity is a property of the computation rather than of a delivery wrapper. Deleting the envelope removed the weaker expression of an idea the hash states more strongly.",
+      "frozen_corpora_untouched": "add.alpe.json stays in tests/fixtures/v0.2.0/ and v0.3.0/ with its digest still checked. A corpus is evidence of what the format was; pruning it when a feature retires would defeat the point."
+    },
+    {
+      "id": "D5-remove-the-release-tarball-route",
+      "decided": "2026-11-03",
+      "decided_by": "Claude, on Gaurav's explicit delegation of the open decisions",
+      "summary": "install.release_tarball is removed from agent-manifest.json. git_clone is the only supported route.",
+      "rationale": "The published v0.1.1 archive was a 2026-03-17 snapshot. It contained no agent-manifest.json, no docs/status.json and no docs/AGENT_RUNBOOK.md \u2014 so the manifest advertised an install path that did not contain the manifest, and named a work queue the installed copy lacked. Worse, it shipped an older launch_check that passed, so nothing failed loudly and an agent silently worked a seven-month-old repo. No tarball is better than a stale one.",
+      "alternative_rejected": "Cutting a fresh release would need a GitHub release published with credentials this session does not have, and would leave the same trap the next time a release went stale. Removing the route fixes it once.",
+      "also_fixed": [
+        "scripts/release_mvp.sh took its version from a hardcoded v0.1.0-mvp while every doc said v0.1.1; it now reads agent-manifest.json.",
+        "the script never copied agent-manifest.json into the archive; it does now, along with impl/.",
+        "pyproject.toml and agent-manifest.json versions aligned at 0.3.0.",
+        "docs/AGENT_RUNBOOK.md gave the repo as an absolute path on one Mac, which is unusable by exactly the agents it is written for; now repo-relative.",
+        "README.md said `cd alp_mvp`, a directory that does not exist in a clone; now `cd openalp`."
+      ]
     }
   ],
   "invariant": "same artifact + same execution profile = same canonical result hash",

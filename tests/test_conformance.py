@@ -26,8 +26,6 @@ from pathlib import Path
 from alp.bundle import run_bundle
 from alp.format import parse_module
 from alp.handshake import compatibility, parse_hello
-from alp.transport import LocalTransport, make_bundle_executor, parse_envelope
-from alp.transport import status as st
 from alp.profile import ExecutionProfile
 from alp.canonical import canonical_result, require_canonical_module
 from alp.vm import run_module
@@ -62,6 +60,13 @@ class CorpusIntegrityTests(unittest.TestCase):
                     "create a new corpus directory rather than editing this one.",
                 )
                 self.assertEqual(len(raw), entry["bytes"])
+
+    def test_the_retired_envelope_artifact_is_still_frozen(self) -> None:
+        # add.alpe.json was an execution envelope. The transport layer it
+        # belonged to was deleted on 2026-11-03, but the frozen artifact
+        # stays: a corpus is evidence of what the format was, so removing
+        # entries when a feature retires would defeat the point.
+        self.assertIn("add.alpe.json", ARTIFACTS)
 
     def test_corpus_is_not_empty(self) -> None:
         self.assertGreaterEqual(len(ARTIFACTS), 8)
@@ -180,18 +185,6 @@ class FrozenProtocolTests(unittest.TestCase):
         self.assertTrue(result["deprecated"])
         self.assertEqual(result["replacement"], "0.2")
 
-    def test_frozen_envelope_identity_is_stable(self) -> None:
-        # envelope_id is content-derived. If this changes, every previously
-        # issued receipt stops matching and idempotency silently breaks.
-        envelope = parse_envelope(json.loads((CORPUS / "add.alpe.json").read_text()))
-        self.assertEqual(envelope.envelope_id, "75e5fdadc3721f8b6792881ec7e13d96")
-
-    def test_frozen_envelope_still_delivers(self) -> None:
-        envelope = parse_envelope(json.loads((CORPUS / "add.alpe.json").read_text()))
-        transport = LocalTransport(executor=make_bundle_executor(FrozenBundleTests.KEY, PROFILE))
-        receipt = transport.send(envelope)
-        self.assertEqual(receipt.status, st.SUCCEEDED)
-        self.assertEqual(receipt.result.top, 12)
 
 
 if __name__ == "__main__":

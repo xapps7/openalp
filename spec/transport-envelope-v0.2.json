@@ -22,7 +22,10 @@
     },
     "protocol_version": {
       "type": "string",
-      "enum": ["0.1", "0.2"],
+      "enum": [
+        "0.1",
+        "0.2"
+      ],
       "description": "Governed by spec/alp-governance-v0.2.md. 0.1 is deprecated but accepted."
     },
     "envelope_version": {
@@ -57,23 +60,37 @@
       "description": "Upper bound on execution attempts, including the first."
     },
     "deadline_ms": {
-      "type": ["integer", "null"],
+      "type": [
+        "integer",
+        "null"
+      ],
       "minimum": 0,
       "description": "Logical-time budget for the whole delivery, measured against the transport logical clock, not wall clock. null means no deadline."
     },
     "reply_to": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "maxLength": 256,
       "description": "Optional transport-specific return address. Opaque to the runtime and excluded from envelope identity."
     },
     "payload": {
       "type": "object",
-      "required": ["kind", "encoding", "bytes_b64", "content_hash"],
+      "required": [
+        "kind",
+        "encoding",
+        "bytes_b64",
+        "content_hash"
+      ],
       "additionalProperties": false,
       "properties": {
         "kind": {
           "type": "string",
-          "enum": ["bundle", "module"],
+          "enum": [
+            "bundle",
+            "module"
+          ],
           "description": "bundle = .alpp.json or .alppb exchange bundle; module = bare .alp module."
         },
         "encoding": {
@@ -94,14 +111,21 @@
       "additionalProperties": false,
       "properties": {
         "correlation_id": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "maxLength": 128
         },
         "parent_envelope_id": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "pattern": "^[0-9a-f]{32}$"
         }
       }
     }
-  }
+  },
+  "x-withdrawn": "2026-11-03 \u2014 see docs/status.json decision D4. Kept for history; not part of the protocol."
 }

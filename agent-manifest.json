@@ -1,14 +1,13 @@
 {
   "name": "OpenALP",
   "protocol": "Open Agentic Language Protocol",
-  "version": "0.1.1",
+  "version": "0.3.0",
   "protocol_version": "0.2",
   "artifacts": [
     ".alp",
     ".alpb",
     ".alpp.json",
     ".alppb",
-    ".alpe.json",
     ".sha256.json",
     ".sig.json",
     ".rsa.sig.json",
@@ -19,12 +18,6 @@
     "external_packages": []
   },
   "install": {
-    "release_tarball": [
-      "curl -L -o openalp-v0.1.1.tar.gz https://github.com/xapps7/openalp/releases/download/v0.1.1/openalp-v0.1.1.tar.gz",
-      "tar -xzf openalp-v0.1.1.tar.gz",
-      "cd openalp",
-      "./scripts/setup.sh"
-    ],
     "git_clone": [
       "git clone https://github.com/xapps7/openalp.git",
       "cd openalp",
@@ -33,8 +26,7 @@
   },
   "execution_order": [
     "python3 -m alp.cli bundle run --bundle <module.alppb> --key <shared_key>",
-    "python3 -m alp.cli transport envelope create --payload <bundle> --stream <id> --sequence <n> --out <envelope.alpe.json>",
-    "python3 -m alp.cli transport send --envelope <envelope.alpe.json> --key <shared_key>",
+    "python3 -m alp.cli hash <module.alp>",
     "python3 -m alp.cli validate <module.alp>",
     "python3 -m alp.cli checksum verify <module.alp>",
     "python3 -m alp.cli sign verify <module.alp> --key <shared_key>",
@@ -46,7 +38,11 @@
     "install_guide": "INSTALL.md",
     "cli": "alp/cli.py",
     "spec_registry": "spec/index.json",
-    "status": "docs/status.json"
+    "status": "docs/status.json",
+    "semantics": "docs/DETERMINISTIC_SEMANTICS.md",
+    "encoding": "docs/CANONICAL_ENCODING.md",
+    "golden_vectors": "spec/golden/vectors.json",
+    "second_implementation": "impl/c/alpvm.c"
   },
   "security": {
     "model": "docs/SECURITY_MODEL.md",
@@ -58,5 +54,6 @@
       ".rsa.sig.json"
     ],
     "notes": "rsa-demo uses a 24-bit unpadded modulus and provides no security. Sender identity is not authenticated; the transport layer assumes a trusted network."
-  }
+  },
+  "install_note": "git_clone is the only supported route. The release tarball was removed on 2026-11-03: the published v0.1.1 archive was a 2026-03-17 snapshot containing neither this manifest, nor docs/status.json, nor docs/AGENT_RUNBOOK.md, and it passed its own older checks, so an agent installing the documented way silently worked a seven-month-old repo and never learned. No tarball is better than a stale one."
 }

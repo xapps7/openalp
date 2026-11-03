@@ -1,3 +1,5 @@
+> **Withdrawn 2026-11-03.** The transport abstraction layer this document specified was removed under the four-pillar mandate: ordering, status, retry, deadlines and idempotency are already shipped by MCP, A2A or any queue, and strengthened none of OpenALP's pillars. OpenALP is the payload that rides inside those protocols, not a competing transport. Kept for history; not part of the protocol. See `docs/status.json` decision D4.
+
 # OpenALP Transport Semantics v0.2
 
 ## Scope

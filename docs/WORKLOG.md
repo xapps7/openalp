@@ -23,7 +23,7 @@
 - Duration: `1.8h`
 - Focus: Protocol governance and runtime validation
 - Output:
-  - added [alp/protocol.py](/Users/cedcoss/Documents/AgentLang/alp_mvp/alp/protocol.py)
+  - added [alp/protocol.py](alp/protocol.py)
   - added protocol lifecycle enforcement
   - added `alp runtime validate`
   - wired handshake and bundle checks into governance path
@@ -33,9 +33,9 @@
 - Duration: `1.3h`
 - Focus: Specs, manifests, and validation
 - Output:
-  - added [alp-governance-v0.2.md](/Users/cedcoss/Documents/AgentLang/alp_mvp/spec/alp-governance-v0.2.md)
-  - added [runtime-semantics-v0.2.md](/Users/cedcoss/Documents/AgentLang/alp_mvp/spec/runtime-semantics-v0.2.md)
-  - added [index.json](/Users/cedcoss/Documents/AgentLang/alp_mvp/spec/index.json)
+  - added [alp-governance-v0.2.md](spec/alp-governance-v0.2.md)
+  - added [runtime-semantics-v0.2.md](spec/runtime-semantics-v0.2.md)
+  - added [index.json](spec/index.json)
   - updated launch checks
   - ran full local test suite and launch check
 
@@ -77,9 +77,22 @@
   - C implementation gains `validate_opcodes()` and now rejects at parse like Python
   - rationale and the rejected alternative recorded in `status.json`
 
+### Block 6
+
+- Duration: `1.5h`
+- Focus: `D4` and `D5` — clearing the decisions that had been open nine weeks
+- Output:
+  - deleted the transport abstraction layer: `alp/transport/`, `tests/test_transport.py`, three CLI commands, `samples/add.alpe.json` — 1,274 lines
+  - transport specs withdrawn rather than deleted: files kept, moved to `spec/index.json` `withdrawn`, headers say why
+  - nothing pillar-strengthening lost: content-derived identity now lives in `canonical_preimage()`, which states it more strongly than a delivery wrapper did
+  - removed `install.release_tarball` from the manifest — the published archive was a 2026-03-17 snapshot with no manifest, no queue and no runbook, and it passed its own older checks so nothing failed loudly
+  - `release_mvp.sh` now reads its version from `agent-manifest.json` instead of a hardcoded `v0.1.0-mvp`, and ships the manifest and `impl/`
+  - fixed the four-week-old reviewer findings: runbook absolute Mac paths, `cd alp_mvp` in README, version mismatch
+  - suite `194` -> `156`; all seven advertised commands verified against a clean run
+
 ### Total
 
-- `9.5h`
+- `11.0h`
 
 ## 2026-08-27
 
@@ -88,7 +101,7 @@
 - Duration: `0.4h`
 - Focus: Resume and verification
 - Output:
-  - verified repo state against [HANDOFF_2026-08-27.md](/Users/cedcoss/Documents/AgentLang/alp_mvp/docs/HANDOFF_2026-08-27.md)
+  - verified repo state against [HANDOFF_2026-08-27.md](docs/HANDOFF_2026-08-27.md)
   - ran full suite (26 passing) and `launch_check.sh`
   - committed the Phase 2C governance/runtime work locally (`070568a`, `a2284e1`), no push
 
@@ -97,8 +110,8 @@
 - Duration: `2.6h`
 - Focus: Transport abstraction layer
 - Output:
-  - added [transport-envelope-v0.2.json](/Users/cedcoss/Documents/AgentLang/alp_mvp/spec/transport-envelope-v0.2.json)
-  - added [transport-semantics-v0.2.md](/Users/cedcoss/Documents/AgentLang/alp_mvp/spec/transport-semantics-v0.2.md)
+  - added [transport-envelope-v0.2.json](spec/transport-envelope-v0.2.json)
+  - added [transport-semantics-v0.2.md](spec/transport-semantics-v0.2.md)
   - added `alp/transport/`: status model, envelope, transport interface, local reference transport
   - content-derived envelope identity, logical clock, deterministic backoff
   - idempotency via receipt store, per-stream contiguous ordering with pending-buffer flush
@@ -110,7 +123,7 @@
 - Duration: `1.0h`
 - Focus: Tests and docs
 - Output:
-  - added [test_transport.py](/Users/cedcoss/Documents/AgentLang/alp_mvp/tests/test_transport.py) (34 cases)
+  - added [test_transport.py](tests/test_transport.py) (34 cases)
   - coverage: identity derivation, tamper and forgery rejection, retry classification, attempt bounds, deadline expiry, idempotent replay, ordering flush, stale rejection, CLI paths
   - suite now `60` tests passing, `launch_check.sh` ok
   - updated `agent-manifest.json` and `PHASE2_PROGRESS.md`
@@ -120,12 +133,12 @@
 - Duration: `2.0h`
 - Focus: Roadmap reconciliation and gap closure
 - Output:
-  - added [status.json](/Users/cedcoss/Documents/AgentLang/alp_mvp/docs/status.json) as the single machine-readable work queue
+  - added [status.json](docs/status.json) as the single machine-readable work queue
   - audited `NEXT_ACTIONS.md`: four of five items already shipped, one partial; retired it to a pointer
   - added Clock Policy section to transport semantics (`step` vs `observed`, quantization rule, determinism downgrade)
   - added `quantize_ms` and `Transport.describe()` conformance statement
   - extended adversarial corpus to bundles, manifests and hello payloads (`test_malformed.py`: 4 -> 21 cases)
-  - added [SECURITY_MODEL.md](/Users/cedcoss/Documents/AgentLang/alp_mvp/docs/SECURITY_MODEL.md); flagged 24-bit demo RSA as non-security in `agent-manifest.json`
+  - added [SECURITY_MODEL.md](docs/SECURITY_MODEL.md); flagged 24-bit demo RSA as non-security in `agent-manifest.json`
   - suite now `80` tests passing
 
 ### Block 5
@@ -145,7 +158,7 @@
 - Focus: Mandate change — prevent OpenALP from becoming unnecessary
 - Output:
   - verified overlap against MCP spec `2026-07-28` and the current A2A specification rather than from memory
-  - added four-pillar admission test to [status.json](/Users/cedcoss/Documents/AgentLang/alp_mvp/docs/status.json) and [AGENT_RUNBOOK.md](/Users/cedcoss/Documents/AgentLang/alp_mvp/docs/AGENT_RUNBOOK.md); both agents now reject before they build
+  - added four-pillar admission test to [status.json](docs/status.json) and [AGENT_RUNBOOK.md](docs/AGENT_RUNBOOK.md); both agents now reject before they build
   - audited 14 features: 4 keep, 6 remove, 3 reject, 1 add
   - cancelled `identity-spec-draft` — fully duplicated by A2A security schemes and MCP authorization, and it was the task the daily agent would have started on 28 August
   - cancelled `trace-export`, `package registry`, `economic hooks`

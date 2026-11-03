@@ -1,10 +1,10 @@
 # OpenALP Agent Runbook
 
-The standing instruction set for an autonomous session working this repo — whether fired on a schedule, resumed by a human, or handed to a fresh model. It replaces per-session handoff docs: the state lives in [`docs/status.json`](/Users/cedcoss/Documents/AgentLang/alp_mvp/docs/status.json), and this file says how to act on it.
+The standing instruction set for an autonomous session working this repo — whether fired on a schedule, resumed by a human, or handed to a fresh model. It replaces per-session handoff docs: the state lives in `docs/status.json`, and this file says how to act on it.
 
 ## Orientation, every run
 
-Repo: `/Users/cedcoss/Documents/AgentLang/alp_mvp`
+Repo: `github.com/xapps7/openalp`. Paths in this document are relative to the repo root; do not assume a location on anyone's disk. A cloud session clones it; a local session works in a checkout.
 
 1. `git log --oneline -5 && git status --porcelain`
 2. Read `docs/status.json`. It is the authoritative work queue. Prose roadmap docs do **not** override it.

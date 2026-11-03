@@ -76,7 +76,7 @@ OpenALP MVP dependencies are intentionally minimal:
 ## Quick Start
 
 ```bash
-cd alp_mvp
+cd openalp
 ./scripts/setup.sh
 export PYTHONPATH="$PWD"
 python3 -m alp.cli run samples/hello.alp

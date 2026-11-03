@@ -21,18 +21,6 @@
       "status": "superseded"
     },
     {
-      "id": "transport-envelope-v0.2",
-      "path": "spec/transport-envelope-v0.2.json",
-      "kind": "transport-schema",
-      "status": "active"
-    },
-    {
-      "id": "transport-semantics-v0.2",
-      "path": "spec/transport-semantics-v0.2.md",
-      "kind": "transport-semantics",
-      "status": "active"
-    },
-    {
       "id": "deterministic-semantics-v0.3",
       "path": "docs/DETERMINISTIC_SEMANTICS.md",
       "kind": "execution-semantics",
@@ -44,6 +32,20 @@
       "path": "docs/CANONICAL_ENCODING.md",
       "kind": "canonical-encoding",
       "status": "active"
+    }
+  ],
+  "withdrawn": [
+    {
+      "id": "transport-envelope-v0.2",
+      "path": "spec/transport-envelope-v0.2.json",
+      "withdrawn": "2026-11-03",
+      "reason": "The transport abstraction layer was removed (decision D4). Ordering, status model, retry, deadlines and the idempotency receipt store are all shipped by MCP and A2A or by any message queue, and strengthened none of the four pillars. The files are kept for history but are no longer part of the protocol."
+    },
+    {
+      "id": "transport-semantics-v0.2",
+      "path": "spec/transport-semantics-v0.2.md",
+      "withdrawn": "2026-11-03",
+      "reason": "The transport abstraction layer was removed (decision D4). Ordering, status model, retry, deadlines and the idempotency receipt store are all shipped by MCP and A2A or by any message queue, and strengthened none of the four pillars. The files are kept for history but are no longer part of the protocol."
     }
   ]
 }
